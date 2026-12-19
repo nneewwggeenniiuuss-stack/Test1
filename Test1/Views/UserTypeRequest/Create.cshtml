@@ -1,0 +1,63 @@
+﻿@model Test1.Models.UserTypeRequestCreateViewModel
+@using Test1.Enums
+
+@{
+    ViewData["Title"] = "Create User Type Request";
+}
+
+<section id="create-request" class="py-5">
+    <div class="container">
+        <h2 class="section-title text-center mb-4">Request a Role Upgrade</h2>
+        <div class="row">
+            <div class="col-md-8 mx-auto">
+                <div class="card shadow-sm">
+                    <div class="card-body p-5">
+                        <form asp-action="Create" enctype="multipart/form-data">
+                            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                            <div class="form-group">
+                                <label asp-for="RequestedType" class="control-label">Requested Role</label>
+                                <select asp-for="RequestedType" asp-items="@ViewBag.RoleOptions" class="form-control">
+                                    <option selected="selected" value="">Please select a role</option>
+                                </select>
+                                <span asp-validation-for="RequestedType" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="Description" class="control-label">Reason for Request</label>
+                                <textarea asp-for="Description" class="form-control" rows="6" placeholder="Explain why you are requesting this role upgrade..."></textarea>
+                                <span asp-validation-for="Description" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label asp-for="SupportingDocument" class="control-label">Supporting Document (Optional)</label>
+                                <div class="custom-file">
+                                    <input asp-for="SupportingDocument" type="file" class="custom-file-input" id="customFile">
+                                    <label class="custom-file-label" for="customFile">Choose file</label>
+                                </div>
+                                <span asp-validation-for="SupportingDocument" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group text-center mt-4">
+                                <input type="submit" value="Submit Request" class="btn btn-brown rounded-pill px-5" />
+                                <a asp-action="MyRequests" class="btn btn-outline-secondary rounded-pill px-5 ml-2">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        $(".custom-file-input").on("change", function() {
+            var fileName = $(this).val().split("\\").pop();
+            $(this).siblings(".custom-file-label").addClass("selected").html(fileName);
+        });
+    </script>
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

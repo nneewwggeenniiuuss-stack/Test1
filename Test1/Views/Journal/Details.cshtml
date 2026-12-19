@@ -1,0 +1,33 @@
+﻿@model Test1.Entities.Journal
+
+@{
+    ViewData["Title"] = "Journal Details";
+    var nepalZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Kathmandu");
+    var nepalTime = TimeZoneInfo.ConvertTimeFromUtc(Model.entrydate, nepalZone);
+}
+
+<section id="journal-details" class="py-5">
+    <div class="container">
+        <h2 class="section-title text-center mb-4">Journal Details</h2>
+        <div class="card shadow-sm mx-auto" style="max-width: 600px;">
+            <div class="card-header">
+                <h5>Entry Date</h5>
+            </div>
+            <div class="card-body">
+                <p class="lead">@nepalTime.ToString("dd MMMM yyyy, hh:mm:ss tt")</p>
+            </div>
+            <div class="card-header border-top">
+                <h5>Content</h5>
+            </div>
+            <div class="card-body">
+                <p>@Model.content</p>
+            </div>
+            <div class="card-footer text-muted">
+                Author: @Model.User.FullName
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <a asp-action="MyJournals" class="btn btn-secondary rounded-pill">Back to My Journals</a>
+        </div>
+    </div>
+</section>

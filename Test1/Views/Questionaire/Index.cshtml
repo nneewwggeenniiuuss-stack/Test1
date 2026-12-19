@@ -1,0 +1,31 @@
+﻿@model IEnumerable<Test1.Entities.Questionaire>
+
+@{
+    ViewData["Title"] = "All Questionnaires";
+}
+<br />
+<br />
+<br />
+<br />
+<section id="questionaires" class="py-5" style="padding-top:20px;">
+    <div class="container">
+        <h2 class="section-title text-center mb-4">All Questionnaires</h2>
+        <div class="row">
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">@Html.DisplayFor(modelItem => item.Question)</h5>
+                            <p class="card-text">@Html.DisplayFor(modelItem => item.Answer)</p>
+                        </div>
+                        <div class="card-footer bg-transparent border-top-0">
+                            <small class="text-muted">By: @Html.DisplayFor(modelItem => item.User.FullName)</small>
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary float-right">Details</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>

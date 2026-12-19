@@ -1,0 +1,418 @@
+﻿@model IEnumerable<Test1.Entities.Post>
+@using System.Security.Claims
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Community Posts";
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var pageNumber = ViewContext.HttpContext.Request.Query.ContainsKey("page") ? int.Parse(ViewContext.HttpContext.Request.Query["page"]) : 1;
+
+    var posts = Model ?? new List<Test1.Entities.Post>();
+
+    // Serialize all necessary data for the client-side script
+    var postsJson = JsonSerializer.Serialize(posts.Select(p => new
+    {
+        p.Id,
+        p.Text,
+        p.IsAnonymous,
+        p.DisplayQuestionaires, // Include the new boolean property
+        User = p.IsAnonymous || p.User == null ? null : new
+        {
+            p.User.FullName,
+            p.User.UserName,
+            UserType = p.User.UserType.ToString(),
+            // Serialize all questionnaires for the user for the new hover feature
+            Questionaires = p.User.Questionaires.OrderByDescending(q => q.Id).Select(q => new { q.Question, q.Answer }).ToList()
+        },
+        Comments = (p.Comments ?? new List<Test1.Entities.Comment>())
+            .OrderByDescending(c => c.UserCommentLikes.Count)
+            .Select(c => new
+            {
+                c.Id,
+                c.text,
+                likeCount = c.UserCommentLikes.Count,
+                isLiked = c.UserCommentLikes.Any(l => l.UserId == currentUserId), // Check if the current user has liked this comment
+                User = c.User == null ? null : new { c.User.FullName, c.User.UserName, UserType = c.User.UserType.ToString() }
+            })
+    }));
+}
+
+<style>
+    body {
+        background-color: #f0f2f5;
+    }
+
+    .post-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 25px;
+        padding-top: 25px;
+    }
+
+    .post-card-small {
+        background-color: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        cursor: pointer;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        min-height: 250px;
+    }
+
+        .post-card-small:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+        }
+
+    .post-card-header {
+        display: flex;
+        align-items: center;
+        padding: 15px 20px;
+        border-bottom: 1px solid #efefef;
+    }
+
+        .post-card-header .user-icon {
+            margin-right: 12px;
+            color: #0d6efd;
+        }
+
+        .post-card-header .user-name {
+            font-weight: 600;
+        }
+
+    .post-card-body {
+        padding: 20px;
+        flex-grow: 1;
+        font-size: 1em;
+        line-height: 1.5;
+        color: #1c1e21;
+        position: relative;
+    }
+
+        .post-card-body.truncated::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 50px;
+            background: linear-gradient(to top, #ffffff, rgba(255,255,255,0));
+        }
+
+    .see-more-btn {
+        font-weight: bold;
+        color: #0d6efd;
+        cursor: pointer;
+    }
+
+    .user-tag {
+        display: inline-block;
+        padding: 3px 8px;
+        margin-left: 8px;
+        font-size: 0.75em;
+        font-weight: bold;
+        border-radius: 5px;
+        color: #fff;
+        vertical-align: middle;
+    }
+    /* Popover styles for questionnaires */
+    .questionnaire-popover {
+        max-width: 350px; /* Adjust width as needed */
+    }
+
+        .questionnaire-popover .popover-body {
+            max-height: 300px;
+            overflow-y: auto;
+            font-size: 0.9em;
+        }
+
+    .questionnaire-item {
+        border-bottom: 1px solid #eee;
+        padding-bottom: 8px;
+        margin-bottom: 8px;
+    }
+
+        .questionnaire-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .questionnaire-item strong {
+            color: #333;
+        }
+
+        .questionnaire-item p {
+            color: #555;
+            margin-bottom: 0;
+            padding-left: 5px;
+            font-style: italic;
+        }
+
+    .tag-specialist {
+        background-color: #007bff;
+    }
+
+    .tag-survivor {
+        background-color: #28a745;
+    }
+
+    .tag-user {
+        background-color: #6c757d;
+    }
+
+    .modal-header .user-name {
+        font-weight: 600;
+    }
+
+    .comment {
+        display: flex;
+        margin-bottom: 15px;
+    }
+
+    .comment-body {
+        background-color: #f0f2f5;
+        border-radius: 18px;
+        padding: 10px 15px;
+        flex-grow: 1;
+    }
+
+    .comment-author {
+        font-weight: bold;
+        margin-right: 5px;
+    }
+
+    .like-section {
+        font-size: 0.8em;
+        color: #6c757d;
+        margin-top: 5px;
+    }
+
+    .like-btn {
+        color: #0d6efd;
+        cursor: pointer;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+        .like-btn.liked {
+            color: #dc3545;
+            font-weight: bold;
+        }
+</style>
+
+<div class="container-fluid mt-4">
+    @if (posts.Any())
+    {
+        <div class="post-grid">
+            @foreach (var post in posts)
+            {
+                <div class="post-card-small" onclick="openPostModal('@post.Id')">
+                    <div class="post-card-header">
+                        <i class="fas fa-user-circle fa-lg user-icon"></i>
+                        @if (post.IsAnonymous || post.User == null)
+                        {
+                            <span class="user-name">Anonymous</span>
+                        }
+                        else
+                        {
+                            <div>
+                                <span class="user-name">@post.User.FullName</span>
+                                @if (post.DisplayQuestionaires)
+                                {
+                                    <span class="user-tag tag-@post.User.UserType.ToString().ToLower()"
+                                          data-bs-toggle="popover"
+                                          data-post-id="@post.Id">
+                                        @post.User.UserType
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="user-tag tag-@post.User.UserType.ToString().ToLower()">
+                                        @post.User.UserType
+                                    </span>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <div class="post-card-body" id="post-text-@post.Id">
+                        <p>@post.Text</p>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <nav class="mt-5">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(pageNumber <= 1 ? "disabled" : "")">
+                    <a class="page-link" href="@Url.Action("Posts", new { page = pageNumber - 1 })">Newer</a>
+                </li>
+                <li class="page-item @(posts.Count() < 50 ? "disabled" : "")">
+                    <a class="page-link" href="@Url.Action("Posts", new { page = pageNumber + 1 })">Older</a>
+                </li>
+            </ul>
+        </nav>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <h4>No posts to display.</h4>
+        </div>
+    }
+</div>
+
+
+<div class="modal fade" id="postModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header" id="modal-header"></div>
+            <div class="modal-body">
+                <div id="modal-post-body" class="mb-4"></div>
+                <div id="modal-comments-section"></div>
+                <div class="mt-3 add-comment-form">
+                    <form asp-controller="Comment" asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="PostId" id="modal-postId-input" />
+                        <div class="input-group">
+                            <input type="text" name="text" class="form-control" placeholder="Write a comment..." required>
+                            <button class="btn btn-primary" type="submit">Post</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        const postsData = @Html.Raw(postsJson);
+
+        document.addEventListener("DOMContentLoaded", function () {
+            // Initialize popovers for user tags that have questionnaires enabled
+            const popoverTriggerList = document.querySelectorAll('[data-bs-toggle="popover"]');
+            [...popoverTriggerList].forEach(popoverTriggerEl => {
+                const postId = popoverTriggerEl.dataset.postId;
+                const post = postsData.find(p => p.Id === postId);
+
+                if (post && post.User && post.User.Questionaires) {
+                    let contentHtml = post.User.Questionaires.map(q =>
+                        `<div class="questionnaire-item"><strong>${q.Question}</strong><p>"${q.Answer}"</p></div>`
+                    ).join('');
+
+                    if (!contentHtml) {
+                        contentHtml = '<p class="text-muted">No journal entries found.</p>';
+                    }
+
+                    new bootstrap.Popover(popoverTriggerEl, {
+                        trigger: 'hover',
+                        placement: 'top',
+                        html: true,
+                        title: `${post.User.FullName}'s Journal`,
+                        content: contentHtml,
+                        customClass: 'questionnaire-popover'
+                    });
+                }
+                 // Prevent the card's click event when hovering the tag
+                popoverTriggerEl.addEventListener('mouseenter', (e) => e.stopPropagation());
+            });
+
+            // Truncate long post text on cards
+            postsData.forEach(post => {
+                const postBody = document.getElementById(`post-text-${post.Id}`);
+                if (!postBody) return;
+
+                const p = postBody.querySelector('p');
+                if (p && p.offsetHeight > 100) { // If text is taller than 100px
+                    p.style.maxHeight = '100px';
+                    p.style.overflow = 'hidden';
+                    postBody.classList.add('truncated');
+
+                    const seeMore = document.createElement('span');
+                    seeMore.innerText = 'See More';
+                    seeMore.className = 'see-more-btn';
+                    seeMore.onclick = (event) => {
+                        event.stopPropagation();
+                        openPostModal(post.Id);
+                    };
+                    postBody.appendChild(seeMore);
+                }
+            });
+        });
+
+        function openPostModal(postId) {
+            const post = postsData.find(p => p.Id === postId);
+            if (!post) return;
+
+            // Populate Modal Header
+            const modalHeader = document.getElementById('modal-header');
+            let userHtml = post.IsAnonymous || !post.User
+                ? '<h5 class="modal-title user-name">Anonymous</h5>'
+                : `<div>
+                       <span class="user-name">${post.User.FullName}</span>
+                       <span class="user-tag tag-${post.User.UserType.toLowerCase()}">${post.User.UserType}</span>
+                   </div>`;
+            modalHeader.innerHTML = userHtml + '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>';
+
+            // Populate Modal Body
+            document.getElementById('modal-post-body').innerHTML = `<p class="post-full-text">${post.Text}</p>`;
+            document.getElementById('modal-postId-input').value = postId;
+
+            // Populate Comments
+            const commentsSection = document.getElementById('modal-comments-section');
+            commentsSection.innerHTML = '';
+            if (post.Comments && Array.isArray(post.Comments)) {
+                post.Comments.forEach(comment => {
+                    const authorName = comment.User ? comment.User.FullName : 'Unknown User';
+                    const userTagHtml = comment.User ? `<span class="user-tag tag-${comment.User.UserType.toLowerCase()}">${comment.User.UserType}</span>` : '';
+                    const likedClass = comment.isLiked ? 'liked' : '';
+                    const likeButtonText = comment.isLiked ? 'Unlike' : 'Like';
+
+                    const commentHtml = `
+                        <div class="comment">
+                            <div class="comment-body">
+                                <div><span class="comment-author">${authorName}</span>${userTagHtml}</div>
+                                <p class="mb-0">${comment.text || ''}</p>
+                                <div class="like-section">
+                                    <a href="javascript:void(0);" id="like-btn-${comment.Id}" class="like-btn ${likedClass}" onclick="likeComment('${comment.Id}')">${likeButtonText}</a> ·
+                                    <span id="likes-count-${comment.Id}">${comment.likeCount || 0}</span>
+                                </div>
+                            </div>
+                        </div>`;
+                    commentsSection.insertAdjacentHTML('beforeend', commentHtml);
+                });
+            }
+
+            const myModal = new bootstrap.Modal(document.getElementById('postModal'));
+            myModal.show();
+        }
+
+        function likeComment(commentId) {
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+            fetch(`/Comment/Like/${commentId}`, {
+                method: 'POST',
+                headers: { 'RequestVerificationToken': token }
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Network response was not ok');
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    const likeCountSpan = document.getElementById(`likes-count-${commentId}`);
+                    const likeButton = document.getElementById(`like-btn-${commentId}`);
+
+                    if (likeCountSpan) likeCountSpan.innerText = data.likeCount;
+
+                    if (likeButton) {
+                        likeButton.textContent = data.isLiked ? 'Unlike' : 'Like';
+                        likeButton.classList.toggle('liked', data.isLiked);
+                    }
+                }
+            })
+            .catch(error => console.error('Error liking comment:', error));
+        }
+    </script>
+}

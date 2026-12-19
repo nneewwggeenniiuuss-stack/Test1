@@ -1,0 +1,47 @@
+﻿@model Test1.Entities.Post
+
+@{
+    ViewData["Title"] = "Edit Post";
+}
+
+<section class="py-5" style="padding-top: 100px;">
+    <div class="container">
+        <h3 class="mb-4">Edit Post</h3>
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <form asp-action="Edit">
+                            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                            <input type="hidden" asp-for="Id" />
+                            <div class="form-group">
+                                <label asp-for="Text" class="control-label"></label>
+                                <textarea asp-for="Text" class="form-control" rows="5"></textarea>
+                                <span asp-validation-for="Text" class="text-danger"></span>
+                            </div>
+                            <div class="form-group form-check">
+                                <label class="form-check-label">
+                                    <input class="form-check-input" asp-for="IsCommentPublicallyVisible" /> @Html.DisplayNameFor(model => model.IsCommentPublicallyVisible)
+                                </label>
+                            </div>
+                            <div class="form-group form-check">
+                                <label class="form-check-label">
+                                    <input class="form-check-input" asp-for="IsAnonymous" /> @Html.DisplayNameFor(model => model.IsAnonymous)
+                                </label>
+                            </div>
+                            <div class="form-group">
+                                <label asp-for="DisplayTo" class="control-label"></label>
+                                <select asp-for="DisplayTo" asp-items="Html.GetEnumSelectList<Test1.Enums.UserTypeEnum>()" class="form-control"></select>
+                                <span asp-validation-for="DisplayTo" class="text-danger"></span>
+                            </div>
+                            <div class="form-group mt-4">
+                                <input type="submit" value="Save" class="btn btn-brown rounded-pill px-5 py-2" />
+                                <a asp-action="MyPosts" class="btn btn-outline-secondary rounded-pill px-4 py-2 ml-2">Back to List</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,26 @@
+﻿@model Test1.Entities.Post
+
+@{
+    ViewData["Title"] = "Delete Post";
+}
+
+<section class="py-5 text-center" style="padding-top: 100px;">
+    <div class="container">
+        <h3 class="mb-4">Are you sure you want to delete this?</h3>
+        <div>
+            <h4>Post</h4>
+            <hr />
+            <div class="card d-inline-block text-left" style="max-width: 600px;">
+                <div class="card-body">
+                    <p>@Model.Text</p>
+                </div>
+            </div>
+
+            <form asp-action="Delete" class="mt-4">
+                <input type="hidden" asp-for="Id" />
+                <input type="submit" value="Delete" class="btn btn-danger rounded-pill px-5 py-3" />
+                <a asp-action="MyPosts" class="btn btn-outline-secondary rounded-pill px-5 py-3 ml-2">Cancel</a>
+            </form>
+        </div>
+    </div>
+</section>

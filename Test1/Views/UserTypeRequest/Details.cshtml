@@ -1,0 +1,40 @@
+﻿@model Test1.Entities.UserTypeRequest
+
+@{
+    ViewData["Title"] = "Request Details";
+}
+
+<section id="request-details" class="py-5">
+    <div class="container">
+        <h2 class="section-title text-center mb-4">Request Details</h2>
+        <div class="card shadow-sm mx-auto" style="max-width: 700px;">
+            <div class="card-body p-5">
+                <dl class="row">
+                    <dt class="col-sm-4">Requested Role</dt>
+                    <dd class="col-sm-8">@Html.DisplayFor(model => model.RequestedType)</dd>
+
+                    <dt class="col-sm-4">Submission Date</dt>
+                    <dd class="col-sm-8">@Model.RequestDate.ToString("f")</dd>
+
+                    <dt class="col-sm-4">Description</dt>
+                    <dd class="col-sm-8">@Html.DisplayFor(model => model.Description)</dd>
+
+                    <dt class="col-sm-4">Supporting Document</dt>
+                    <dd class="col-sm-8">
+                        @if (!string.IsNullOrEmpty(Model.SupportingDocumentPath))
+                        {
+                            <a href="/@Model.SupportingDocumentPath" target="_blank">View Document</a>
+                        }
+                        else
+                        {
+                            <span>No document provided.</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+        <div class="text-center mt-4">
+            <a asp-action="MyRequests" class="btn btn-secondary rounded-pill px-5">Back to My Requests</a>
+        </div>
+    </div>
+</section>

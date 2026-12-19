@@ -1,0 +1,93 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<AppUser> SignInManager
+@inject UserManager<AppUser> UserManager
+
+<header>
+    <nav class="navbar navigation navbar-expand-lg fixed-top menu">
+        <div class="container-fluid px-md-4">
+
+            <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                <img src="~/images/logo.png"
+                     alt="Logo"
+                     style="height: 65px;
+                            width: auto;
+                            background-color: #fff;
+                            padding: 5px;
+                            border-radius: 8px;
+                            box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            </a>
+
+            @if (SignInManager.IsSignedIn(User))
+            {
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item px-2">
+                        <a class="nav-link" asp-controller="Home" asp-action="Posts">Posts</a>
+                    </li>
+                    <li class="nav-item px-2">
+                        <a class="nav-link" asp-controller="Questionaire" asp-action="MyQuestionaires">Questionnaires</a>
+                    </li>
+                    <li class="nav-item px-2">
+                        <a class="nav-link" asp-controller="Journal" asp-action="MyJournals">Journals</a>
+                    </li>
+                    <li class="nav-item px-2">
+                        <a class="nav-link" asp-controller="Tracking" asp-action="History">Daily Tracker</a>
+                    </li>
+                    <li class="nav-item px-2">
+                        <a class="nav-link" asp-controller="Home" asp-action="Music">MusicMood</a>
+                    </li>
+                </ul>
+            }
+
+            <div class="d-flex align-items-center">
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    <div class="nav-item dropdown icon-dropdown daily-goals-dropdown me-3">
+                        <a class="nav-link" href="/DailyGoals/MyGoals" id="dailyGoalsToggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" title="My Daily Goals">
+                            <i href="/DailyGoals/MyGoals"class="fas fa-clipboard-check"></i>
+                        </a>
+                        <div class="dropdown-menu" href="/DailyGoals/MyGoals" aria-labelledby="dailyGoalsToggle" id="dailyGoalsChecklist">
+                            <div class="checklist-header">My Daily Goals</div>
+                            <div class="px-3 py-2 text-center text-muted">Loading goals...</div>
+                        </div>
+                    </div>
+
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="/" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-user" style="margin-right: 8px;"></i>
+                            @UserManager.GetUserName(User)
+                        </a>
+
+                        <div class="dropdown-menu" aria-labelledby="userDropdown">
+                            <a class="dropdown-item" asp-controller="Tracking" asp-action="LogDay">Log Today's Entry</a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" asp-controller="Post" asp-action="Create">Create Post</a>
+                            <a class="dropdown-item" asp-controller="Questionaire" asp-action="Create">Create Questionnaire</a>
+                            <a class="dropdown-item" asp-controller="Journal" asp-action="Create">Create Journal</a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" asp-controller="UserTypeRequest" asp-action="Create">Apply for User Role</a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword">Change Password</a>
+                            <a class="dropdown-item" asp-controller="Account" asp-action="ChangeName">Change Name</a>
+                            <div class="dropdown-divider"></div>
+                            <form asp-controller="Account" asp-action="Logout" method="post" id="logoutForm">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="dropdown-item">Sign Out</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <ul class="navbar-nav flex-row">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Account" asp-action="Login">Login</a>
+                        </li>
+                        <li class="nav-item ms-2">
+                            <a class="nav-link" asp-controller="Account" asp-action="Register">Register</a>
+                        </li>
+                    </ul>
+                }
+            </div>
+        </div>
+    </nav>
+</header>

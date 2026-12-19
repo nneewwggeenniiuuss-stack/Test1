@@ -1,0 +1,260 @@
+﻿@model Test1.Entities.DailyLog
+
+@{
+    ViewData["Title"] = Model.Id == Guid.Empty ? "Log Your Day" : "Edit Your Log";
+    var logDateString = Model.LogDate.ToString("MMMM dd, yyyy");
+}
+
+<style>
+    :root {
+        --primary-color: #6c757d;
+        --secondary-color: #f8f9fa;
+        --text-color: #343a40; /* Added a dark text color variable */
+        --font-family-sans-serif: 'Montserrat', sans-serif;
+        --font-family-serif: 'Merriweather', serif;
+    }
+
+    body {
+        font-family: var(--font-family-serif);
+        background-color: #f4f7f6;
+        color: var(--text-color); /* Set the default text color to be dark */
+    }
+
+    .form-section {
+        background-color: #fff;
+        padding: 2rem;
+        border-radius: 1rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .form-section-title {
+        font-family: var(--font-family-sans-serif);
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-color); /* Changed to the darker text color */
+        margin-bottom: 1.5rem;
+    }
+
+        .form-section-title i {
+            margin-right: 10px;
+            color: var(--primary-color);
+        }
+
+    label {
+        color: var(--text-color); /* Ensure all labels are dark */
+    }
+
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 34px;
+    }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: .4s;
+        border-radius: 34px;
+    }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+    input:checked + .slider {
+        background-color: var(--primary-color);
+    }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+    .star-rating {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: center;
+    }
+
+        .star-rating input[type="radio"] {
+            display: none;
+        }
+
+        .star-rating label {
+            font-size: 2.5rem;
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .star-rating input[type="radio"]:checked ~ label,
+        .star-rating:not(:checked) > label:hover,
+        .star-rating:not(:checked) > label:hover ~ label {
+            color: #ffc107;
+        }
+
+    .page-title {
+        font-family: var(--font-family-sans-serif);
+        font-weight: 700;
+        color: var(--text-color); /* Changed to the darker text color */
+    }
+
+    .text-center {
+        color: black !important
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="text-center mb-4">
+                <h1 class="display-4 page-title">How Are You Doing?</h1>
+                <h3 class="text-muted font-weight-normal">Logging for: <span class="text-primary font-weight-bold">@logDateString</span></h3>
+            </div>
+
+            <form asp-action="LogDay" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="LogDate" />
+
+                <div class="form-section shadow-sm">
+                    <h2 class="form-section-title text-center"><i class="fas fa-smile-beam"></i>Overall Mood</h2>
+                    <div class="star-rating">
+                        <input type="radio" asp-for="MoodRating" value="5" id="mood5" /><label for="mood5">★</label>
+                        <input type="radio" asp-for="MoodRating" value="4" id="mood4" /><label for="mood4">★</label>
+                        <input type="radio" asp-for="MoodRating" value="3" id="mood3" /><label for="mood3">★</label>
+                        <input type="radio" asp-for="MoodRating" value="2" id="mood2" /><label for="mood2">★</label>
+                        <input type="radio" asp-for="MoodRating" value="1" id="mood1" /><label for="mood1">★</label>
+                    </div>
+                    <span asp-validation-for="MoodRating" class="text-danger text-center d-block mt-2"></span>
+                </div>
+
+                <div class="form-section shadow-sm">
+                    <h2 class="form-section-title"><i class="fas fa-bed" style="color:black;"></i>Sleep</h2>
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label asp-for="SleepDurationHours">How many hours did you sleep?</label>
+                            <input asp-for="SleepDurationHours" type="number" step="0.5" class="form-control" placeholder="e.g., 7.5">
+                            <span asp-validation-for="SleepDurationHours" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label asp-for="SleepQualityRating">How was the quality? (1-5)</label>
+                            <select asp-for="SleepQualityRating" class="form-control">
+                                <option value="">Select Quality</option>
+                                <option value="1">1 - Very Poor</option>
+                                <option value="2">2 - Poor</option>
+                                <option value="3">3 - Fair</option>
+                                <option value="4">4 - Good</option>
+                                <option value="5">5 - Excellent</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section shadow-sm">
+                    <h2 class="form-section-title"><i class="fas fa-utensils"></i>Nutrition & Hydration</h2>
+                    <div class="row">
+                        <div class="col-6 col-md-3 form-group text-center">
+                            <label class="d-block mb-2" style="color: black !important;">Breakfast</label>
+                            <label class="toggle-switch"><input type="checkbox" asp-for="AteBreakfast"><span class="slider"></span></label>
+                        </div>
+                        <div class="col-6 col-md-3 form-group text-center">
+                            <label class="d-block mb-2" style="color: black !important;">Lunch</label>
+                            <label class="toggle-switch"><input type="checkbox" asp-for="AteLunch"><span class="slider"></span></label>
+                        </div>
+                        <div class="col-6 col-md-3 form-group text-center">
+                            <label class="d-block mb-2" style="color: black !important;">Dinner</label>
+                            <label class="toggle-switch"><input type="checkbox" asp-for="AteDinner"><span class="slider"></span></label>
+                        </div>
+                        <div class="col-6 col-md-3 form-group text-center">
+                            <label class="d-block mb-2" style="color: black !important;">Stayed Hydrated</label>
+                            <label class="toggle-switch"><input type="checkbox" asp-for="StayedHydrated"><span class="slider"></span></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section shadow-sm">
+                    <h2 class="form-section-title"><i class="fas fa-running"></i>Physical Activity</h2>
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label asp-for="ActivityDurationMinutes">Minutes of activity</label>
+                            <input asp-for="ActivityDurationMinutes" type="number" class="form-control" placeholder="e.g., 30">
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label asp-for="ActivityIntensityRating">Intensity (1-3)</label>
+                            <select asp-for="ActivityIntensityRating" class="form-control">
+                                <option value="">Select Intensity</option>
+                                <option value="1">1 - Light</option>
+                                <option value="2">2 - Moderate</option>
+                                <option value="3">3 - Intense</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section shadow-sm">
+                    <h2 class="form-section-title"><i class="fas fa-brain"></i>Mind & Social</h2>
+                    <div class="row align-items-center">
+                        <div class="col-md-6 form-group">
+                            <label asp-for="MinutesOfMindfulness">Minutes of mindfulness</label>
+                            <input asp-for="MinutesOfMindfulness" type="number" class="form-control" placeholder="e.g., 10">
+                        </div>
+                        <div class="col-md-6 form-group text-center">
+                            <label class="d-block mb-2" style="color: black !important;">Connected with Someone?</label>
+                            <label class="toggle-switch"><input type="checkbox" asp-for="HadSocialInteraction"><span class="slider"></span></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section shadow-sm">
+                    <h2 class="form-section-title"><i class="fas fa-pills"></i>Medication & Notes</h2>
+                    <div class="row">
+                        <div class="col-md-12 form-group">
+                            <label class="d-block mb-2">Did you take your prescribed medication?</label>
+                            <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                                <label class="btn btn-outline-secondary">
+                                    <input type="radio" asp-for="TookMedication" value="true"> Yes
+                                </label>
+                                <label class="btn btn-outline-secondary">
+                                    <input type="radio" asp-for="TookMedication" value="false"> No
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-12 form-group mt-3">
+                            <label asp-for="Notes">Any additional thoughts or notes for today?</label>
+                            <textarea asp-for="Notes" class="form-control" rows="4" placeholder="Feel free to write down anything that's on your mind..."></textarea>
+                            <span asp-validation-for="Notes" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-success btn-lg rounded-pill shadow-sm px-5 py-3">
+                        <i class="fas fa-check-circle mr-2"></i> Save My Log
+                    </button>
+                    <a asp-action="History" class="btn btn-outline-secondary rounded-pill ml-2 px-4 py-3">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

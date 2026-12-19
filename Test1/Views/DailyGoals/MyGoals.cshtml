@@ -1,0 +1,184 @@
+﻿@model IEnumerable<Test1.Entities.DailyGoals>
+
+@{
+    ViewData["Title"] = "My Daily Goals";
+    // Define the Nepal time zone to determine the "current day" for display logic
+    var nepalZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Kathmandu");
+    var todayInNepal = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, nepalZone).Date;
+}
+
+@section Styles {
+    <style>
+        .goal-card {
+            transition: all 0.3s ease-in-out;
+            border-left: 5px solid #dee2e6; /* Default border */
+        }
+
+            .goal-card.completed {
+                border-left-color: #28a745; /* Green border for completed goals */
+                background-color: #f8f9fa;
+            }
+
+        .goal-text {
+            font-size: 1.1rem;
+            flex-grow: 1;
+        }
+
+        .goal-card.completed .goal-text {
+            text-decoration: line-through;
+            color: #6c757d;
+        }
+
+        .last-completed-text {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        .btn-complete {
+            min-width: 120px; /* Consistent button width */
+        }
+    </style>
+}
+
+<section id="my-goals" class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-title mb-0">My Daily Goals</h2>
+            <a asp-action="Create" class="btn btn-brown rounded-pill">
+                <i class="fas fa-plus mr-2"></i>Add New Goal
+            </a>
+        </div>
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger" role="alert">
+                @TempData["ErrorMessage"]
+            </div>
+        }
+
+        <div id="goals-list">
+            @if (Model.Any())
+            {
+                @foreach (var goal in Model)
+                {
+                    // Determine if the goal was completed today in Nepal's timezone
+                    bool isCompletedToday = goal.LastCompletedDate.HasValue &&
+                    TimeZoneInfo.ConvertTimeFromUtc(goal.LastCompletedDate.Value, nepalZone).Date == todayInNepal;
+
+                    <div id="goal-card-@goal.Id" class="card shadow-sm mb-3 goal-card @(isCompletedToday ? "completed" : "")">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <!-- Goal Text and Last Completed Date -->
+                                <div class="goal-text">
+                                    <p class="mb-1 font-weight-bold">@goal.Goal</p>
+                                    <small id="last-completed-@goal.Id" class="last-completed-text">
+                                        @if (goal.LastCompletedDate.HasValue)
+                                        {
+                                            var lastCompletedNepal = TimeZoneInfo.ConvertTimeFromUtc(goal.LastCompletedDate.Value, nepalZone);
+                                            <span>Last completed: @lastCompletedNepal.ToString("MMM dd, yyyy, h:mm tt")</span>
+                                        }
+                                        else
+                                        {
+                                            <span>Not yet completed</span>
+                                        }
+                                    </small>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="ml-auto d-flex align-items-center">
+                                    <form method="post" class="complete-goal-form" data-goal-id="@goal.Id">
+                                        <button type="submit" class="btn btn-sm btn-success btn-complete mr-2" @(isCompletedToday ? "disabled" : "")>
+                                            <i class="fas fa-check mr-1"></i>
+                                            @(isCompletedToday ? "Completed!" : "Complete Today")
+                                        </button>
+                                    </form>
+                                    <a asp-action="Edit" asp-route-id="@goal.Id" class="btn btn-sm btn-outline-secondary mr-2" title="Edit">
+                                        <i class="fas fa-pencil-alt"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@goal.Id" class="btn btn-sm btn-outline-danger" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12">
+                    <div class="text-center py-5">
+                        <p class="lead">You haven't set any daily goals yet.</p>
+                        <a asp-action="Create" class="btn btn-brown rounded-pill mt-3">
+                            <i class="fas fa-plus mr-2"></i>Create Your First Goal
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@section scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const forms = document.querySelectorAll('.complete-goal-form');
+
+            forms.forEach(form => {
+                form.addEventListener('submit', function (event) {
+                    event.preventDefault(); // Stop the default form submission
+
+                    const goalId = this.dataset.goalId;
+                    const button = this.querySelector('button[type="submit"]');
+                    const token = document.querySelector('input[name="__RequestVerificationToken"]'); // Assuming you have a token elsewhere, e.g., in a logout form
+
+                    // It's safer to have a token inside each form. Let's add it dynamically if not present.
+                    let formToken = this.querySelector('input[name="__RequestVerificationToken"]');
+                    if (!formToken && token) {
+                        const hiddenInput = document.createElement('input');
+                        hiddenInput.type = 'hidden';
+                        hiddenInput.name = '__RequestVerificationToken';
+                        hiddenInput.value = token.value;
+                        this.appendChild(hiddenInput);
+                    }
+
+                    button.disabled = true;
+                    button.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Completing...';
+
+                    fetch(`/DailyGoals/CompleteForToday/${goalId}`, {
+                        method: 'POST',
+                        // The body needs to be correctly formatted for [ValidateAntiForgeryToken]
+                        body: new URLSearchParams(new FormData(this))
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not successful.');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        // Success! Update the UI
+                        const goalCard = document.getElementById(`goal-card-${goalId}`);
+                        const lastCompletedSpan = document.getElementById(`last-completed-${goalId}`);
+
+                        goalCard.classList.add('completed');
+                        button.innerHTML = '<i class="fas fa-check mr-1"></i>Completed!';
+
+                        // Format the returned date nicely
+                        const completedDate = new Date(data.lastCompletedDate);
+                        const options = { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true };
+                        lastCompletedSpan.innerText = `Last completed: ${completedDate.toLocaleString('en-US', options)}`;
+
+                    })
+                    .catch(error => {
+                        console.error('Error completing goal:', error);
+                        alert('An error occurred. Please try again.');
+                        // Re-enable button on failure
+                        button.disabled = false;
+                        button.innerHTML = '<i class="fas fa-check mr-1"></i>Complete Today';
+                    });
+                });
+            });
+        });
+    </script>
+}

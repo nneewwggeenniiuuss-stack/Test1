@@ -1,0 +1,63 @@
+﻿@model IEnumerable<Test1.Entities.UserTypeRequest>
+
+@{
+    ViewData["Title"] = "My User Type Requests";
+}
+
+<section id="my-requests" class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-title mb-0">My Role Upgrade Requests</h2>
+            <a asp-action="Create" class="btn btn-brown rounded-pill">
+                <i class="fas fa-plus mr-2"></i>Create New Request
+            </a>
+        </div>
+        <div class="row">
+            @if (Model.Any())
+            {
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="thead-light">
+                                        <tr>
+                                            <th>Requested Role</th>
+                                            <th>Description</th>
+                                            <th>Date Submitted</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in Model)
+                                        {
+                                            <tr>
+                                                <td>@Html.DisplayFor(modelItem => item.RequestedType)</td>
+                                                <td>@Html.DisplayFor(modelItem => item.Description)</td>
+                                                <td>@item.RequestDate.ToString("MMMM dd, yyyy")</td>
+                                                <td class="text-right">
+                                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info">Details</a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="col-12">
+                    <div class="text-center py-5">
+                        <p class="lead">You have not submitted any role upgrade requests.</p>
+                        <a asp-action="Create" class="btn btn-brown rounded-pill mt-3">
+                            <i class="fas fa-plus mr-2"></i>Create Your First Request
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>

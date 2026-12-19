@@ -1,0 +1,236 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>LovingMinds</title>
+    <link rel="icon" href="~/favicon.ico" type="image/x-icon" />
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta name="title" content="Ganpati Bakers" />
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <meta name="description"
+          content="Bakery Web Template with Bootstrap 4, CSS animations, JavaScript, JQuery and localstorage usage in shopping cart feature." />
+    <meta name="author" content="Leading edge software" />
+    <meta name="keywords" content="bakery, bakery template, Ganpati bakery, free template" />
+    <meta name="robots" content="index, follow" />
+    <link rel="stylesheet" href="~/clientside/css/style.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/clientside/css/nav.css" asp-append-version="true" />
+    <link href="~/clientside/css/custom.css" rel="stylesheet" />
+
+
+    <link rel="stylesheet" type="text/css" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Chicle&family=Kranky&family=Parisienne&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.theme.default.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" />
+    <script src="https://kit.fontawesome.com/b80a054d9d.js" crossorigin="anonymous"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chicle&family=DynaPuff:wght@400..700&family=Kranky&family=Parisienne&display=swap" rel="stylesheet">
+    @RenderSection("Styles", required: false)
+
+    <style>
+        .navbar-nav .nav-link {
+            position: relative;
+            padding-bottom: 5px;
+        }
+
+            .navbar-nav .nav-link::after {
+                content: '';
+                position: absolute;
+                width: 0;
+                height: 2px;
+                bottom: 0;
+                left: 0;
+                background-color: #fff;
+                transition: width 0.3s ease-in-out;
+            }
+
+            .navbar-nav .nav-link:hover::after {
+                width: 100%;
+            }
+
+        .dropdown-menu a.dropdown-item,
+        .dropdown-menu button.dropdown-item {
+            color: #343a40 !important;
+        }
+
+            .dropdown-menu a.dropdown-item:hover,
+            .dropdown-menu button.dropdown-item:hover {
+                background-color: #f8f9fa;
+            }
+
+        .icon-dropdown:hover .dropdown-menu {
+            display: block;
+            margin-top: 0;
+        }
+
+        .icon-dropdown .nav-link {
+            font-size: 1.3rem;
+            color: #ffffff;
+            cursor: pointer;
+        }
+
+        #dailyGoalsChecklist,
+        #clipboardContent {
+            min-width: 280px;
+            padding-top: 0;
+            padding-bottom: 0;
+            border-radius: 0.5rem;
+        }
+
+        .checklist-header {
+            padding: 10px 15px;
+            font-weight: bold;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+            .checklist-item:last-child {
+                border-bottom: none;
+            }
+
+            .checklist-item input[type="checkbox"] {
+                margin-right: 12px;
+                flex-shrink: 0;
+            }
+
+            .checklist-item label {
+                margin-bottom: 0;
+                flex-grow: 1;
+                cursor: pointer;
+            }
+
+            .checklist-item.completed label {
+                text-decoration: line-through;
+                color: #6c757d;
+            }
+    </style>
+</head>
+<body>
+    @await Component.InvokeAsync("HeaderView")
+
+    <main role="main" class="pt-5">
+        @RenderBody()
+    </main>
+
+    <script type="text/javascript" src="~/clientside/js/jquery.min.js" asp-append-version="true"></script>
+    <script type="text/javascript" src="~/clientside/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
+    <script type="text/javascript" src="~/clientside/js/jquery.touchSwipe.min.js" asp-append-version="true"></script>
+    <script type="text/javascript" src="~/clientside/vendor/owlcarousel/owl.carousel.min.js" asp-append-version="true"></script>
+    <script type="text/javascript" src="~/clientside/vendor/owlcarousel/jquery.mousewheel.min.js" asp-append-version="true"></script>
+    <script type="text/javascript" src="~/clientside/vendor/jquery-ui/jquery-ui.js" asp-append-version="true"></script>
+    <script type="text/javascript" src="~/clientside/vendor/aos/aos.js" asp-append-version="true"></script>
+    <script type="text/javascript" src="~/clientside/js/custom.js" asp-append-version="true"></script>
+    <script type="text/javascript" src="~/clientside/js/localstorage.js" asp-append-version="true"></script>
+    <script src="~/clientside/js/main.js" asp-append-version="true"></script>
+
+    @RenderSection("scripts", required: false)
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const goalsContainer = document.querySelector('.daily-goals-dropdown');
+            const goalsChecklist = document.getElementById('dailyGoalsChecklist');
+            const logoutForm = document.getElementById('logoutForm');
+            let goalsLoaded = false;
+
+            if (!goalsContainer) return;
+
+            const loadDailyGoals = () => {
+                if (goalsLoaded || !goalsChecklist) return;
+
+                fetch('/DailyGoals/MyGoalsJson')
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        goalsChecklist.innerHTML = '';
+
+                        const header = document.createElement('div');
+                        header.className = 'checklist-header';
+                        header.innerText = 'My Daily Goals';
+                        goalsChecklist.appendChild(header);
+
+                        if (data && data.length > 0) {
+                            const today = new Date();
+                            today.setHours(0, 0, 0, 0);
+
+                            data.forEach(goal => {
+                                const lastCompleted = goal.lastCompletedDate ? new Date(goal.lastCompletedDate) : null;
+                                const isCompletedToday = lastCompleted && new Date(lastCompleted.toDateString()).getTime() === new Date(today.toDateString()).getTime();
+
+                                const item = document.createElement('div');
+                                item.className = `checklist-item ${isCompletedToday ? 'completed' : ''}`;
+                                item.innerHTML = `
+                                    <input type="checkbox" id="goal-${goal.id}" data-goal-id="${goal.id}" ${isCompletedToday ? 'checked disabled' : ''}>
+                                    <label for="goal-${goal.id}">${goal.goal}</label>
+                                `;
+                                goalsChecklist.appendChild(item);
+                            });
+                        } else {
+                            goalsChecklist.innerHTML += '<div class="px-3 py-2 text-center text-muted">No goals have been set.</div>';
+                        }
+                        goalsLoaded = true;
+                    })
+                    .catch(error => {
+                        console.error('Error fetching daily goals:', error);
+                        goalsChecklist.innerHTML = '<div class="checklist-header">My Daily Goals</div><div class="px-3 py-2 text-center text-danger">Could not load goals.</div>';
+                    });
+            };
+
+            goalsContainer.addEventListener('mouseenter', loadDailyGoals);
+
+            goalsChecklist.addEventListener('change', function (event) {
+                const checkbox = event.target;
+                if (checkbox.type === 'checkbox' && checkbox.checked) {
+                    const goalId = checkbox.dataset.goalId;
+
+                    const tokenInput = logoutForm ? logoutForm.querySelector('input[name="__RequestVerificationToken"]') : null;
+                    if (!tokenInput) {
+                        console.error('Anti-forgery token not found in the logout form.');
+                        alert('Could not process request. Security token is missing.');
+                        checkbox.checked = false;
+                        return;
+                    }
+
+                    const formData = new FormData();
+                    formData.append('id', goalId);
+
+                    fetch(`/DailyGoals/CompleteForToday`, {
+                        method: 'POST',
+                        headers: {
+                            'RequestVerificationToken': tokenInput.value
+                        },
+                        body: new URLSearchParams(formData)
+                    })
+                        .then(response => {
+                            if (!response.ok) throw new Error('Server returned an error.');
+                            return response.json();
+                        })
+                        .then(data => {
+                            checkbox.parentElement.classList.add('completed');
+                            checkbox.disabled = true;
+                        })
+                        .catch(error => {
+                            console.error('Error completing goal:', error);
+                            alert('Failed to update the goal. Please try again.');
+                            checkbox.checked = false;
+                        });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

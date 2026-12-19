@@ -1,0 +1,95 @@
+﻿@model Test1.Entities.Post
+@using Test1.Enums; // Ensure the namespace for your enum is included
+
+@{
+    ViewData["Title"] = "Share a New Post";
+}
+
+<style>
+    .form-switch .form-check-label {
+        cursor: pointer;
+    }
+
+    .form-text {
+        font-size: 0.875em;
+    }
+</style>
+
+<section class="py-5" style="padding-top: 100px;">
+    <div class="container">
+        <h3 class="mb-4">Share a New Post</h3>
+        <div class="row">
+            <div class="col-md-8">
+                @if (Model != null)
+                {
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <form asp-action="Create">
+                                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                                <div class="form-group mb-4">
+                                    <label asp-for="Text" class="control-label fw-bold">What's on your mind?</label>
+                                    <textarea asp-for="Text" class="form-control" rows="5" placeholder="Share your thoughts, questions, or ideas..."></textarea>
+                                    <span asp-validation-for="Text" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group mb-3 form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" asp-for="IsCommentPublicallyVisible" />
+                                    <label class="form-check-label" asp-for="IsCommentPublicallyVisible">Allow public to view comments?</label>
+                                    <small class="form-text text-muted d-block">When enabled, anyone can comment on your post.</small>
+                                </div>
+
+                                <div class="form-group mb-3 form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" asp-for="IsAnonymous" />
+                                    <label class="form-check-label" asp-for="IsAnonymous">Post anonymously?</label>
+                                    <small class="form-text text-muted d-block">Your name and profile picture will be hidden from others.</small>
+                                </div>
+
+                                <div class="form-group mb-4 form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" asp-for="DisplayQuestionaires" />
+                                    <label class="form-check-label" asp-for="DisplayQuestionaires">Display associated questionnaires?</label>
+                                    <small class="form-text text-muted d-block">If available, relevant questionnaires will be shown with your post.</small>
+                                </div>
+
+                                <div class="form-group mt-4">
+                                    <label class="control-label fw-bold">Who should see this post?</label>
+                                    <div class="mt-2">
+                                        @foreach (UserTypeEnum userType in Enum.GetValues(typeof(UserTypeEnum)))
+                                        {
+                                            if (userType != UserTypeEnum.none)
+                                            {
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" name="DisplayTo" value="@((int)userType)" id="userType_@((int)userType)"
+                                                           @(Model.DisplayTo.HasFlag(userType) ? "checked" : "") />
+                                                    <label class="form-check-label" for="userType_@((int)userType)">
+                                                        @userType.ToString()
+                                                    </label>
+                                                </div>
+                                            }
+                                        }
+                                    </div>
+                                    <small class="form-text text-muted">
+                                        You can select multiple groups.
+                                    </small>
+                                    <span asp-validation-for="DisplayTo" class="text-danger"></span>
+                                </div>
+
+
+                                <div class="form-group mt-4">
+                                    <input type="submit" value="Create Post" class="btn btn-brown rounded-pill px-5 py-2" />
+                                    <a asp-action="MyPosts" class="btn btn-outline-secondary rounded-pill px-4 py-2 ml-2">Back to My Posts</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning" role="alert">
+                        Could not load the post editor. Please go back and try again.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>

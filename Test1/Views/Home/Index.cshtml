@@ -1,0 +1,256 @@
+﻿@model Test1.Models.ProfileViewModel
+@inject UserManager<AppUser> UserManager
+
+@{
+    ViewData["Title"] = "My Profile";
+    var currentUser = Model.CurrentUser;
+    var userFullName = currentUser?.FullName ?? User.Identity.Name;
+}
+
+<style>
+    :root {
+        --theme-primary: #95274e;
+        --theme-light: #f8f9fa;
+        --text-muted: #6c757d;
+        --like-blue: #007bff;
+    }
+
+    body {
+        background-color: #f4f4f4; /* A soft grey background */
+    }
+
+    /* Profile Header Card */
+    .profile-header-card {
+        background: linear-gradient(135deg, var(--theme-primary) 0%, #a34268 100%);
+        color: white;
+        border: none;
+        border-radius: 15px;
+    }
+
+        .profile-header-card .display-4 {
+            font-weight: 300;
+        }
+
+    /* Stat Cards */
+    .stat-card {
+        border: none;
+        border-radius: 15px;
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .stat-card .card-body {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-card .stat-icon {
+            font-size: 2.5rem;
+            color: var(--theme-primary);
+            opacity: 0.7;
+        }
+
+        .stat-card .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+    /* Post & Comment Cards */
+    .post-card, .comment-card {
+        border-radius: 15px;
+        border: 1px solid #e0e0e0;
+    }
+
+    .comment-card {
+        background-color: var(--theme-light);
+    }
+
+    /* Like Button */
+    .like-form .btn-like {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--text-muted);
+        transition: color 0.3s ease, transform 0.2s ease;
+    }
+
+        .like-form .btn-like:hover {
+            transform: scale(1.1);
+        }
+
+        .like-form .btn-like.liked {
+            color: var(--like-blue);
+        }
+</style>
+<br />
+<br />
+<div class="container mt-4 mb-5">
+
+    <div class="card shadow-sm profile-header-card p-4 mb-4" style="padding-top:20px">
+        <h1 class="display-4" style="margin-top:10px">@userFullName</h1>
+    </div>
+   
+    <!-- Stats Section -->
+    <div class="row">
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card shadow-sm stat-card">
+                <div class="card-body">
+                    <div>
+                        <div class="stat-number">@Model.PostCount</div>
+                        <div class="text-muted">Posts</div>
+                    </div>
+                    <i class="fas fa-file-alt stat-icon"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card shadow-sm stat-card">
+                <div class="card-body">
+                    <div>
+                        <div class="stat-number">@Model.QuestionnaireCount</div>
+                        <div class="text-muted">Questionnaires</div>
+                    </div>
+                    <i class="fas fa-question-circle stat-icon"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card shadow-sm stat-card">
+                <div class="card-body">
+                    <div>
+                        <div class="stat-number">@Model.JournalCount</div>
+                        <div class="text-muted">Journals</div>
+                    </div>
+                    <i class="fas fa-book-open stat-icon"></i>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="card shadow-sm stat-card">
+                <div class="card-body">
+                    <div>
+                        <div class="stat-number">@Model.CommentCount</div>
+                        <div class="text-muted">Comments Made</div>
+                    </div>
+                    <i class="fas fa-comments stat-icon"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Posts Section -->
+    <h2 class="mt-4 mb-3">My Posts</h2>
+
+    @if (Model.Posts != null && Model.Posts.Any())
+    {
+        foreach (var post in Model.Posts)
+        {
+            <div class="card shadow-sm post-card mb-4">
+                <div class="card-body pb-0">
+                    <p class="card-text">@post.Text</p>
+                </div>
+                <div class="card-footer bg-light text-muted small d-flex justify-content-between">
+                    <span><i class="fas fa-comments mr-1"></i> @post.Comments.Count() Comments</span>
+                    <span>Anonymous: @(post.IsAnonymous ? "Yes" : "No")</span>
+                </div>
+
+                <!-- Comments Section -->
+                @if (post.Comments != null && post.Comments.Any())
+                {
+                    <div class="p-3">
+                        <h6 class="mb-3">Comments:</h6>
+                        @foreach (var comment in post.Comments)
+                        {
+                            var isLikedByCurrentUser = comment.UserCommentLikes.Any(l => l.UserId == currentUser.Id);
+                            <div class="card comment-card mb-2">
+                                <div class="card-body p-2 d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>@(comment.User?.FullName ?? "User")</strong>
+                                        <p class="mb-1">@comment.text</p>
+                                    </div>
+                                    <div class="d-flex align-items-center text-nowrap">
+                                        <form asp-controller="Comment" asp-action="Like" method="post" class="like-form d-inline-block">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@comment.Id" />
+                                            <button type="submit" class="btn-like @(isLikedByCurrentUser ? "liked" : "")" title="@(isLikedByCurrentUser ? "Unlike" : "Like")">
+                                                <i class="fas fa-thumbs-up"></i>
+                                            </button>
+                                        </form>
+                                        <span class="ml-1 small like-count">@comment.UserCommentLikes.Count()</span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        <div class="text-center py-5 card shadow-sm">
+            <div class="card-body">
+                <p class="lead">You haven't created any posts yet.</p>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.like-form').forEach(form => {
+                form.addEventListener('submit', function (e) {
+                    e.preventDefault();
+
+                    const button = this.querySelector('.btn-like');
+                    const likeCountSpan = this.nextElementSibling;
+
+                    fetch(this.action, {
+                        method: 'POST',
+                        body: new FormData(this), // FormData correctly handles the anti-forgery token
+                        headers: {
+                            // The 'RequestVerificationToken' header is an alternative way to send the token,
+                            // but including it in the form body is more standard for non-JS posts.
+                        }
+                    })
+                    .then(response => {
+                        if (!response.ok) {
+                            // Log server error for easier debugging
+                            return response.text().then(text => { throw new Error('Network response was not ok: ' + text) });
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data && data.success) {
+                            // Update like count
+                            if (likeCountSpan) {
+                                likeCountSpan.textContent = data.likeCount;
+                            }
+
+                            // Toggle liked class
+                            if (data.isLiked) {
+                                button.classList.add('liked');
+                                button.title = 'Unlike';
+                            } else {
+                                button.classList.remove('liked');
+                                button.title = 'Like';
+                            }
+                        } else {
+                            // Handle cases where the server returns success: false
+                            console.error('Like operation failed:', data.message);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('There was a problem with the fetch operation:', error);
+                    });
+                });
+            });
+        });
+    </script>
+}

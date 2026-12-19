@@ -1,0 +1,55 @@
+﻿@model IEnumerable<Test1.Entities.Journal>
+
+@{
+    ViewData["Title"] = "My Journals";
+    var nepalZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Kathmandu");
+}
+
+<section id="my-journals" class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="section-title mb-0">My Journals</h2>
+            <a asp-action="Create" class="btn btn-brown rounded-pill">
+                <i class="fas fa-plus mr-2"></i>Create New
+            </a>
+        </div>
+        <div class="row">
+            @if (Model.Any())
+            {
+                @foreach (var item in Model)
+                {
+                    var nepalTime = TimeZoneInfo.ConvertTimeFromUtc(item.entrydate, nepalZone);
+
+                    <div class="col-md-12 mb-3">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <h5 class="card-title mb-1">@nepalTime.ToString("MMMM dd, yyyy, h:mm tt")</h5>
+                                        <p class="card-text mb-0">@Html.DisplayFor(modelItem => item.content)</p>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary mr-2">Edit</a>
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info mr-2">Details</a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12">
+                    <div class="text-center py-5">
+                        <p class="lead">You haven't created any journals yet.</p>
+                        <a asp-action="Create" class="btn btn-brown rounded-pill mt-3">
+                            <i class="fas fa-plus mr-2"></i>Create Your First Journal
+                        </a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
